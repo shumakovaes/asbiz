@@ -54,10 +54,17 @@ class Candidate:
     max_tokens: int = 16
 
 
+WITH_EXAMPLES = DETAILED + """
+Два примера:
+«Отправил соседу деньги по ошибке. Как вернуть перевод?» → платежи
+«Сколько удержите с лавки за приём оплаты по QR-коду?» → тарифы
+Для нового обращения выведи только название категории."""
+
 CANDIDATES = [
     Candidate("короткая постановка", SHORT),
     Candidate("постановка с правилами", DETAILED),
     Candidate("правила + рассуждение", DETAILED, body=THINKING, max_tokens=2048),
+    Candidate("правила + два примера", WITH_EXAMPLES),
 ]
 
 
@@ -149,6 +156,7 @@ def summarize(
         "p50, с": percentile(latencies, 0.5),
         "p95, с": percentile(latencies, 0.95),
         "первый токен p50, с": percentile(ttfts, 0.5),
+        "входных на обращение": per(total.total_tokens - total.output_tokens),
         "токенов на обращение": per(total.total_tokens),
         "взвешенных на обращение": per(total.weighted),
         "цена за 1000, у.е.": 1000 * per(total.cost),
